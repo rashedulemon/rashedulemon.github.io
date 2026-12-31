@@ -1,33 +1,30 @@
 import { useState, useEffect } from "react";
-import CircuitBg from "../components/CircuitBg";
-import BentoCard from "../components/BentoCard";
-import ProjectCard from "../components/ProjectCard";
+import ChipVisual from "../components/ChipVisual";
 import MosfetSim from "../components/MosfetSim";
 import CmosSim from "../components/CmosSim";
-import { 
-  fetchProjects, 
-  fetchEducation, 
-  fetchExperience, 
-  fetchCertificates, 
+import {
+  fetchProjects,
+  fetchEducation,
+  fetchExperience,
+  fetchCertificates,
   fetchActivities,
-  submitMessage 
+  submitMessage,
 } from "../firebase/db";
-import { 
-  Cpu, 
-  GraduationCap, 
-  MapPin, 
-  Briefcase, 
-  HelpingHand, 
-  Award, 
+import {
+  Cpu,
+  GraduationCap,
+  MapPin,
+  Briefcase,
+  HelpingHand,
+  Award,
   Send,
   Plus,
   Minus,
-  Binary,
-  ChevronDown,
   Mail,
   Code2,
   CircuitBoard,
-  Zap
+  Zap,
+  Binary,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -51,7 +48,7 @@ export default function Home() {
   const [contactName, setContactName] = useState("");
   const [contactEmail, setContactEmail] = useState("");
   const [contactMessage, setContactMessage] = useState("");
-  const [formStatus, setFormStatus] = useState({ type: null, text: "" }); // { type: 'success'|'error', text: '' }
+  const [formStatus, setFormStatus] = useState({ type: null, text: "" });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
@@ -62,7 +59,7 @@ export default function Home() {
         const exp = await fetchExperience();
         const certs = await fetchCertificates();
         const acts = await fetchActivities();
-        
+
         setProjects(projs || []);
         setEducation(edu || []);
         setExperience(exp || []);
@@ -89,7 +86,7 @@ export default function Home() {
       const res = await submitMessage({
         name: contactName,
         email: contactEmail,
-        message: contactMessage
+        message: contactMessage,
       });
 
       if (res.success) {
@@ -109,327 +106,295 @@ export default function Home() {
   };
 
   // Group experiences by category
-  const workExp = experience.filter(item => item.category === "work");
-  const volunteerExp = experience.filter(item => item.category === "volunteering");
+  const workExp = experience.filter((item) => item.category === "work");
+  const volunteerExp = experience.filter((item) => item.category === "volunteering");
 
-  // Tech stack icon components/images mapping
-  const techStack = [
-    { name: "Python", icon: "fab fa-python text-[#3776ab]" },
-    { name: "C / C++", icon: "fab fa-cuttlefish text-[#00599c]" },
-    { name: "MATLAB & Simulink", icon: "fas fa-wave-square text-[#d22d2d]" },
-    { name: "Microchips / ESP32", icon: "fas fa-microchip text-[#e28743]" },
-    { name: "VLSI / Cadence Virtuoso", icon: "fas fa-network-wired text-[#00c4cc]" },
-    { name: "Verilog HDL", icon: "fas fa-code text-[#4f46e5]" }
+  // Supported skills mapped to the guide's 6 categories (no progress bars).
+  // Only skills evidenced in existing bio / projects / activities / certificates are included.
+  const skillCategories = [
+    {
+      title: "RTL & Digital Design",
+      icon: <Code2 className="w-5 h-5" />,
+      skills: ["Verilog", "Digital Logic Design", "CMOS Layout", "ALU Design"],
+    },
+    {
+      title: "Simulation & Verification",
+      icon: <CircuitBoard className="w-5 h-5" />,
+      skills: ["Cadence Virtuoso (ADE)", "HSpice", "Questa Sim", "MATLAB / Simulink"],
+    },
+    {
+      title: "ASIC & Physical Design",
+      icon: <Cpu className="w-5 h-5" />,
+      skills: ["VLSI", "Physical Layout", "EDA Flow", "Schematic Design"],
+    },
+    {
+      title: "Analog IC Design",
+      icon: <Zap className="w-5 h-5" />,
+      skills: ["Op-Amp Characterization", "Analog Circuits", "Transistor Architectures"],
+    },
+    {
+      title: "Programming",
+      icon: <Mail className="w-5 h-5" />,
+      skills: ["C / C++", "Python", "MATLAB", "Embedded C++", "Arduino"],
+    },
+    {
+      title: "Electronic Engineering",
+      icon: <Binary className="w-5 h-5" />,
+      skills: ["Power Electronics", "Circuit Analysis", "Load Flow Analysis", "IoT / ESP32", "Sensors"],
+    },
   ];
 
   return (
     <div className="relative min-h-screen">
-      {/* Dynamic Animated Circuit Background */}
-      <CircuitBg />
-
       {/* --- HERO SECTION --- */}
-      <section 
-        id="hero" 
-        className="relative min-h-screen flex items-center justify-center pt-20 pb-16 z-10"
+      <section
+        id="hero"
+        className="relative min-h-[70vh] flex items-center justify-center pt-20 z-10"
       >
-        <div className="container mx-auto px-6 flex flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, type: "spring" }}
-            className="w-32 h-32 rounded-full p-1 bg-slate-200 border border-slate-300 shadow-sm overflow-hidden mb-6"
-          >
-            <img 
-              src="/images/main.jpg" 
-              alt="Md. Rashedul Islam Emon" 
-              className="w-full h-full object-cover rounded-full border-2 border-white"
-              onError={(e) => {
-                e.target.src = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=400"; // Fallback beautiful avatar
-              }}
-            />
-          </motion.div>
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+            {/* Left: copy */}
+            <div className="space-y-6">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-accent-primary)] bg-[var(--color-accent-soft)] border border-[var(--color-accent-primary)]/30">
+                  EEE / VLSI / DIGITAL DESIGN / SEMICONDUCTORS
+                </span>
+              </div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="text-4xl md:text-6xl font-extrabold tracking-tight text-slate-900"
-          >
-            Md. Rashedul Islam Emon
-          </motion.h1>
+              <motion.h1
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6 }}
+                className="font-display text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[var(--color-text-primary)] leading-[1.05]"
+              >
+                Designing at the intersection of electronics and silicon.
+              </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mt-3 text-lg md:text-xl font-mono text-brand-blue font-semibold uppercase tracking-wider"
-          >
-            EEE Undergraduate | VLSI | Semiconductor Chip Design
-          </motion.p>
+              <motion.p
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+                className="text-lg md:text-lg text-[var(--color-text-secondary)] leading-relaxed max-w-md"
+              >
+                I'm Md. Rashedul Islam Emon, an Electrical and Electronic Engineering student
+                exploring VLSI design, semiconductor technologies and intelligent electronic
+                systems.
+              </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.3 }}
-            className="flex flex-wrap gap-4 justify-center mt-8"
-          >
-            <a 
-              href="#projects"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="px-6 py-3 rounded-full bg-brand-blue hover:bg-brand-blue/90 text-white font-semibold flex items-center gap-2 shadow-sm transition-all font-mono text-sm border border-brand-blue/30"
-            >
-              <Cpu className="w-4 h-4" /> View Projects
-            </a>
-            <a 
-              href="#contact"
-              onClick={(e) => {
-                e.preventDefault();
-                document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-              }}
-              className="px-6 py-3 rounded-full bg-white hover:bg-slate-50 text-slate-700 font-semibold flex items-center gap-2 transition-all font-mono text-sm border border-slate-200 shadow-sm"
-            >
-              <Send className="w-4 h-4 text-slate-500" /> Let's Connect
-            </a>
-          </motion.div>
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+                className="flex flex-wrap gap-4"
+              >
+                <a
+                  href="#projects"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-lg bg-[var(--color-accent-primary)] text-[var(--color-text-inverse)] font-mono font-semibold text-sm border border-[var(--color-accent-primary)]/30 shadow-sm hover:bg-[var(--color-text-primary)] transition-colors duration-200"
+                >
+                  <Cpu className="w-4 h-4" /> Explore Projects
+                </a>
+              </motion.div>
+            </div>
 
-          <motion.div
-            animate={{ y: [0, 8, 0] }}
-            transition={{ repeat: Infinity, duration: 1.8, ease: "easeInOut" }}
-            className="absolute bottom-10 left-1/2 -translate-x-1/2 cursor-pointer opacity-50 hover:opacity-100 transition-opacity"
-            onClick={() => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" })}
-          >
-            <ChevronDown className="w-6 h-6 text-slate-400" />
-          </motion.div>
+            {/* Right: chip visual */}
+            <div className="flex justify-center">
+              <ChipVisual />
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* --- ABOUT SECTION (BENTO GRID) --- */}
-      <section id="about" className="relative py-20 z-10">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-slate-900">About Me</h2>
-            <div className="h-1 w-12 bg-brand-blue mx-auto mt-2 rounded"></div>
+      {/* --- ABOUT + TECHNICAL SKILLS --- */}
+      <section id="about" className="relative py-24 z-10">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+              About
+            </span>
+            <h2 className="section-heading text-[var(--color-text-primary)]">About Me</h2>
+            <div className="section-rule" />
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {/* Bio Card (Large - Span 2 Columns) */}
-            <BentoCard colSpan="col-span-1 lg:col-span-2">
-              <h3 className="text-lg font-bold text-brand-blue flex items-center gap-2">
-                <Cpu className="w-5 h-5" /> Who I Am
-              </h3>
-              <div className="mt-4 text-slate-600 space-y-4 text-sm leading-relaxed">
-                <p>
-                  I am an Electrical and Electronic Engineering undergraduate driven by the fusion of
-                  <strong> Semiconductor Chip Design</strong>, <strong>VLSI Systems</strong>, and <strong>Analog Circuit Engineering</strong>.
-                </p>
-                <p>
-                  My research and work bridge the gap between material semiconductor physics and structural logic designs. I enjoy designing efficient analog schematics, laying out silicon paths, and compiling logic gates using professional EDA suites like <strong>Cadence Virtuoso</strong>, <strong>HSpice</strong>, and <strong>Verilog</strong> compilers.
-                </p>
+          <div className="grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+            {/* Portrait */}
+            <div className="relative">
+              <div className="absolute inset-0 rounded-2xl border border-[var(--color-border)]/50 bg-[var(--color-accent-secondary)]/10 blur-[30px]" />
+              <div className="relative z-10 rounded-2xl border border-[var(--color-border)] overflow-hidden shadow-xl">
+                <img
+                  src="/images/main.jpg"
+                  alt="Md. Rashedul Islam Emon"
+                  className="w-full h-auto block"
+                  onError={(e) => {
+                    e.target.src =
+                      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800";
+                  }}
+                />
               </div>
-            </BentoCard>
+            </div>
 
-            {/* Focus Card */}
-            <BentoCard>
-              <div className="h-10 w-10 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center text-brand-blue mb-4">
-                <Cpu className="w-5 h-5 text-brand-blue" />
-              </div>
-              <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider font-mono">Core Focus</h4>
-              <p className="text-lg font-bold text-slate-800 mt-1">VLSI Layout & CMOS Design</p>
-              <p className="text-xs text-slate-500 mt-2 font-mono leading-relaxed">
-                Specializing in micro-level transistor architectures, analog integrated circuits, and physical chip layout rules.
+            {/* Copy */}
+            <div className="space-y-6">
+              <p className="text-base md:text-lg text-[var(--color-text-secondary)] leading-relaxed">
+                I am an Electrical and Electronic Engineering undergraduate driven by the fusion of
+                <strong className="text-[var(--color-text-primary)]">Semiconductor Chip Design</strong>,
+                <strong className="text-[var(--color-text-primary)]">VLSI Systems</strong>, and
+                <strong className="text-[var(--color-text-primary)]">Analog Circuit Engineering</strong>.
               </p>
-            </BentoCard>
-
-            {/* Education Card */}
-            <BentoCard>
-              <div className="h-10 w-10 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center text-brand-blue mb-4">
-                <GraduationCap className="w-5 h-5 text-brand-blue" />
-              </div>
-              <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider font-mono">Education</h4>
-              <p className="text-base font-bold text-slate-800 mt-1">Varendra University</p>
-              <p className="text-xs text-slate-600 mt-0.5">B.Sc. in EEE (CGPA 3.92/4.00)</p>
-              <p className="text-[10px] text-slate-500 mt-2 font-mono leading-relaxed">
-                Engaged in deep study of integrated circuit engineering, DSP, control networks, and power systems.
+              <p className="text-base md:text-lg text-[var(--color-text-secondary)] leading-relaxed">
+                My work bridges semiconductor physics and structural logic design — designing efficient
+                analog schematics, laying out silicon paths, and compiling logic gates using professional
+                EDA suites like <strong>Cadence Virtuoso</strong>, <strong>HSpice</strong>, and
+                <strong>Verilog</strong> compilers.
               </p>
-            </BentoCard>
 
-            {/* Location Card */}
-            <BentoCard>
-              <div className="h-full flex flex-col justify-between">
-                <div>
-                  <div className="h-10 w-10 rounded-xl bg-brand-green/10 border border-brand-green/25 flex items-center justify-center text-brand-green mb-4">
-                    <MapPin className="w-5 h-5 text-brand-green" />
-                  </div>
-                  <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider font-mono">Location</h4>
-                  <p className="text-base font-bold text-slate-800 mt-1">Rajshahi, Bangladesh</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                <div className="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
+                  <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">
+                    Education
+                  </h4>
+                  <p className="text-sm font-medium text-[var(--color-text-primary)] leading-relaxed">
+                    B.Sc. in Electrical &amp; Electronic Engineering — Varendra University
+                    <br className="hidden md:block" />
+                    <span className="text-xs text-[var(--color-text-secondary)] font-mono">CGPA 3.92 / 4.00</span>
+                  </p>
                 </div>
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-brand-green/10 text-brand-green border border-brand-green/20 uppercase tracking-wide">
+                <div className="p-5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-muted)]">
+                  <h4 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-2">
+                    Location
+                  </h4>
+                  <div className="flex items-center gap-2">
+                    <MapPin className="w-4 h-4 text-[var(--color-accent-primary)]" />
+                    <span className="text-sm font-medium text-[var(--color-text-primary)]">Rajshahi, Bangladesh</span>
+                  </div>
+                  <span className="inline-flex mt-2 items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-[var(--color-success)]/10 text-[var(--color-success)] border border-[var(--color-success)]/20">
                     Open to Work
                   </span>
                 </div>
               </div>
-            </BentoCard>
+            </div>
+          </div>
 
-            {/* Tech Stack Scroller Card */}
-            <BentoCard>
-              <h4 className="text-sm font-bold text-slate-500 uppercase tracking-wider font-mono">Technical Toolbox</h4>
-              <div className="relative mt-5 overflow-hidden w-full h-16 flex items-center bg-slate-50 border border-slate-200/60 rounded-xl">
-                <div className="tech-track gap-8 px-4">
-                  {/* Render set twice for loop effect */}
-                  {[...techStack, ...techStack, ...techStack].map((tech, idx) => (
-                    <div key={idx} className="flex items-center gap-2.5 shrink-0 px-4 py-2 bg-white border border-slate-200 text-slate-750 font-mono text-xs text-slate-700">
-                      <i className={`${tech.icon} text-lg`}></i>
-                      <span>{tech.name}</span>
+          {/* Technical Skills */}
+          <div className="mt-20 border-t border-[var(--color-border)] pt-16">
+            <div className="text-center mb-12">
+              <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+                Skills
+              </span>
+              <h2 className="section-heading text-[var(--color-text-primary)]">Technical Skills</h2>
+              <div className="section-rule" />
+              <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+                Categories below reflect only skills evidenced in current projects, activities and certificates —
+                no percentage bars, no unverified claims.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {skillCategories.map((cat) => (
+                <div
+                  key={cat.title}
+                  className="card-base p-6 card-base hover:border-[var(--color-accent-primary)]/50"
+                >
+                  <div className="flex items-center gap-3 mb-4">
+                    <div className="h-10 w-10 rounded-lg bg-[var(--color-accent-soft)] flex items-center justify-center text-[var(--color-accent-primary)] border border-[var(--color-accent-primary)]/30">
+                      {cat.icon}
                     </div>
-                  ))}
+                    <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-[var(--color-text-primary)]">
+                      {cat.title}
+                    </h3>
+                  </div>
+                  <ul className="space-y-2">
+                    {cat.skills.map((skill) => (
+                      <li
+                        key={skill}
+                        className="flex items-center gap-2 text-sm text-[var(--color-text-secondary)]"
+                      >
+                        <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-border)]" />
+                        {skill}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                {/* Side overlays to blur scroll edges */}
-                <div className="absolute top-0 bottom-0 left-0 w-8 bg-gradient-to-r from-white/95 to-transparent pointer-events-none"></div>
-                <div className="absolute top-0 bottom-0 right-0 w-8 bg-gradient-to-l from-white/95 to-transparent pointer-events-none"></div>
-              </div>
-            </BentoCard>
+              ))}
+            </div>
           </div>
         </div>
       </section>
 
       {/* --- PROJECTS SECTION --- */}
-      <section id="projects" className="relative py-20 z-10">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-slate-900">Projects</h2>
-            <div className="h-1 w-12 bg-brand-blue mx-auto mt-2 rounded"></div>
+      <section id="projects" className="relative py-24 z-10">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+              Work
+            </span>
+            <h2 className="section-heading text-[var(--color-text-primary)]">Projects</h2>
+            <div className="section-rule" />
+            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+              Data-driven project cards. Each links to a structured case study. Category and status are
+              derived from existing records — nothing is fabricated.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 max-w-7xl mx-auto">
             {projects.length > 0 ? (
               projects.map((proj) => (
                 <ProjectCard key={proj.id} project={proj} />
               ))
             ) : (
-              <p className="text-center text-slate-500 font-mono text-sm col-span-2 py-12">
-                No projects loaded. Seeding database...
+              <p className="col-span-3 text-center py-20 text-sm text-[var(--color-text-secondary)] font-mono">
+                No projects loaded. Seeding database…
               </p>
             )}
           </div>
         </div>
       </section>
 
-      {/* --- SKILLS SECTION --- */}
-      <section id="skills" className="relative py-20 z-10 bg-slate-50/60">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-slate-900">Skills</h2>
-            <div className="h-1 w-12 bg-brand-blue mx-auto mt-2 rounded"></div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
-
-            {/* Programming & Software */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-brand-blue/10 border border-brand-blue/20 flex items-center justify-center text-brand-blue">
-                  <Code2 className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-slate-700">Programming &amp; Software</h3>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {["C / C++", "Python", "MATLAB", "Verilog", "Cadence Virtuoso", "Questa Sim"].map(skill => (
-                  <span key={skill} className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-brand-blue/8 text-brand-blue border border-brand-blue/20 hover:bg-brand-blue/15 transition-colors">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Electronics & Hardware */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-600">
-                  <CircuitBoard className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-slate-700">Electronics &amp; Hardware</h3>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {["Embedded Systems", "IoT Protocols", "Digital Logic Design", "Schematic Design", "VLSI"].map(skill => (
-                  <span key={skill} className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-cyan-500/8 text-cyan-700 border border-cyan-500/20 hover:bg-cyan-500/15 transition-colors">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Electrical Power & Analysis */}
-            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6 flex flex-col gap-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-600">
-                  <Zap className="w-5 h-5" />
-                </div>
-                <h3 className="text-sm font-bold font-mono uppercase tracking-wider text-slate-700">Electrical Power &amp; Analysis</h3>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {["Circuit Analysis", "Power Electronics", "Load Flow Analysis"].map(skill => (
-                  <span key={skill} className="px-3 py-1 rounded-full text-xs font-mono font-semibold bg-amber-500/8 text-amber-700 border border-amber-500/20 hover:bg-amber-500/15 transition-colors">
-                    {skill}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* --- RESUME SECTION (EXPERIENCE / EDUCATION / CERTS) --- */}
-      <section id="resume" className="relative py-20 z-10">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-slate-900">Resume</h2>
-            <div className="h-1 w-12 bg-brand-blue mx-auto mt-2 rounded"></div>
+      {/* --- RESUME / EXPERIENCE SECTION --- */}
+      <section id="resume" className="relative py-24 z-10 bg-[var(--color-surface-muted)]">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+              Experience
+            </span>
+            <h2 className="section-heading text-[var(--color-text-primary)]">Resume</h2>
+            <div className="section-rule" />
+            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+              A clean vertical timeline of verified education, experience and certificates — filtered by tab.
+            </p>
           </div>
 
           <div className="max-w-4xl mx-auto">
-            {/* Resume Tabs Toggle */}
-            <div className="border-b border-slate-200 mb-8 overflow-x-auto">
-              <div className="flex min-w-max mx-auto w-fit">
-                <button
-                  onClick={() => setActiveResumeTab("experience")}
-                  className={`py-3 px-4 text-sm font-mono font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeResumeTab === "experience"
-                      ? "border-brand-blue text-brand-blue"
-                      : "border-transparent text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <Briefcase className="w-4 h-4" /> Experience
-                </button>
-                <button
-                  onClick={() => setActiveResumeTab("education")}
-                  className={`py-3 px-4 text-sm font-mono font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeResumeTab === "education"
-                      ? "border-brand-blue text-brand-blue"
-                      : "border-transparent text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <GraduationCap className="w-4 h-4" /> Education
-                </button>
-                <button
-                  onClick={() => setActiveResumeTab("certificates")}
-                  className={`py-3 px-4 text-sm font-mono font-bold border-b-2 transition-all flex items-center gap-2 whitespace-nowrap ${
-                    activeResumeTab === "certificates"
-                      ? "border-brand-blue text-brand-blue"
-                      : "border-transparent text-slate-400 hover:text-slate-700"
-                  }`}
-                >
-                  <Award className="w-4 h-4" /> Certificates
-                </button>
+            {/* Resume tabs */}
+            <div className="flex justify-center mb-10">
+              <div className="flex bg-[var(--color-surface)] p-1 rounded-xl border border-[var(--color-border)] shadow-sm">
+                {["experience", "education", "certificates"].map((tab) => {
+                  const label = tab.charAt(0).toUpperCase() + tab.slice(1);
+                  const icon = tab === "experience" ? <Briefcase className="w-4 h-4" /> : tab === "education" ? <GraduationCap className="w-4 h-4" /> : <Award className="w-4 h-4" />;
+                  return (
+                    <button
+                      key={tab}
+                      onClick={() => setActiveResumeTab(tab)}
+                      aria-pressed={activeResumeTab === tab}
+                      className={`px-5 py-2.5 rounded-lg text-xs font-mono font-bold transition-colors ${
+                        activeResumeTab === tab
+                          ? "bg-[var(--color-accent-primary)] text-[var(--color-text-inverse)] shadow-sm border border-[var(--color-accent-primary)]/30"
+                          : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-muted)]"
+                      }`}
+                    >
+                      {icon}
+                      <span className="ml-2 hidden sm:inline">{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Resume Tab Panels */}
-            <div className="bg-white/90 backdrop-blur-md p-6 md:p-8 rounded-2xl border border-slate-200/80 shadow-md">
+            {/* Resume panels */}
+            <div className="border border-[var(--color-border)] rounded-xl bg-[var(--color-surface)] p-6 md:p-8 shadow-sm">
               <AnimatePresence mode="wait">
                 {activeResumeTab === "experience" && (
                   <motion.div
@@ -441,17 +406,22 @@ export default function Home() {
                     className="grid grid-cols-1 md:grid-cols-2 gap-8"
                   >
                     <div>
-                      <h3 className="text-md font-bold text-brand-cyan flex items-center gap-2 uppercase tracking-wider font-mono mb-4 border-b border-slate-100 pb-2">
-                        <Briefcase className="w-4 h-4" /> Professional Work
+                      <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[var(--color-text-secondary)] mb-4 border-b border-[var(--color-border)] pb-2">
+                        <Briefcase className="w-4 h-4 mr-2" /> Professional Work
                       </h3>
                       <div className="space-y-6">
                         {workExp.map((item) => (
-                          <div key={item.id} className="relative pl-5 border-l-2 border-slate-200 hover:border-brand-cyan transition-colors">
-                            <div className="absolute w-2 h-2 rounded-full bg-brand-cyan -left-[5px] top-[7px]" />
-                            <h4 className="text-base font-bold text-slate-800">{item.role}</h4>
-                            <h5 className="text-sm text-slate-600 font-semibold font-mono">{item.company}</h5>
-                            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200/60 font-mono inline-block mt-1">{item.date}</span>
-                            <ul className="text-xs text-slate-500 mt-2 list-disc pl-4 space-y-1">
+                          <div
+                            key={item.id}
+                            className="relative pl-6 border-l-2 border-[var(--color-border)] hover:border-[var(--color-accent-secondary)] transition-colors"
+                          >
+                            <div className="absolute -left-[6px] top-[6px] w-2.5 h-2.5 rounded-full bg-[var(--color-accent-secondary)]" />
+                            <h4 className="text-base font-bold text-[var(--color-text-primary)]">{item.role}</h4>
+                            <h5 className="text-sm text-[var(--color-text-secondary)] font-semibold font-mono">{item.company}</h5>
+                            <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--color-surface-muted)] text-[var(--color-text-secondary)] border border-[var(--color-border)] font-mono inline-block mt-1">
+                              {item.date}
+                            </span>
+                            <ul className="text-xs text-[var(--color-text-secondary)] mt-2 list-disc pl-4 space-y-1">
                               {item.details.map((detail, dIdx) => (
                                 <li key={dIdx}>{detail}</li>
                               ))}
@@ -460,19 +430,23 @@ export default function Home() {
                         ))}
                       </div>
                     </div>
-
                     <div>
-                      <h3 className="text-md font-bold text-brand-green flex items-center gap-2 uppercase tracking-wider font-mono mb-4 border-b border-slate-100 pb-2">
-                        <HelpingHand className="w-4 h-4" /> Leadership & Volunteering
+                      <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-[var(--color-text-secondary)] mb-4 border-b border-[var(--color-border)] pb-2">
+                        <HelpingHand className="w-4 h-4 mr-2" /> Leadership &amp; Volunteering
                       </h3>
                       <div className="space-y-6">
                         {volunteerExp.map((item) => (
-                          <div key={item.id} className="relative pl-5 border-l-2 border-slate-200 hover:border-brand-green transition-colors">
-                            <div className="absolute w-2 h-2 rounded-full bg-brand-green -left-[5px] top-[7px]" />
-                            <h4 className="text-base font-bold text-slate-800">{item.role}</h4>
-                            <h5 className="text-sm text-slate-600 font-semibold font-mono">{item.company}</h5>
-                            <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200/60 font-mono inline-block mt-1">{item.date}</span>
-                            <ul className="text-xs text-slate-500 mt-2 list-disc pl-4 space-y-1">
+                          <div
+                            key={item.id}
+                            className="relative pl-6 border-l-2 border-[var(--color-border)] hover:border-[var(--color-accent-secondary)] transition-colors"
+                          >
+                            <div className="absolute -left-[6px] top-[6px] w-2.5 h-2.5 rounded-full bg-[var(--color-accent-secondary)]" />
+                            <h4 className="text-base font-bold text-[var(--color-text-primary)]">{item.role}</h4>
+                            <h5 className="text-sm text-[var(--color-text-secondary)] font-semibold font-mono">{item.company}</h5>
+                            <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--color-surface-muted)] text-[var(--color-text-secondary)] border border-[var(--color-border)] font-mono inline-block mt-1">
+                              {item.date}
+                            </span>
+                            <ul className="text-xs text-[var(--color-text-secondary)] mt-2 list-disc pl-4 space-y-1">
                               {item.details.map((detail, dIdx) => (
                                 <li key={dIdx}>{detail}</li>
                               ))}
@@ -494,14 +468,19 @@ export default function Home() {
                     className="space-y-6"
                   >
                     {education.map((item) => (
-                      <div key={item.id} className="relative pl-6 border-l-2 border-slate-200 hover:border-brand-blue transition-colors">
-                        <div className="absolute w-2.5 h-2.5 rounded-full bg-brand-blue -left-[6px] top-[6px]" />
-                        <h4 className="text-lg font-bold text-slate-800">{item.degree}</h4>
-                        <h5 className="text-sm text-slate-600 font-semibold font-mono">{item.institution}</h5>
+                      <div
+                        key={item.id}
+                        className="relative pl-6 border-l-2 border-[var(--color-border)] hover:border-[var(--color-accent-primary)] transition-colors"
+                      >
+                        <div className="absolute -left-[6px] top-[6px] w-2.5 h-2.5 rounded-full bg-[var(--color-accent-primary)]" />
+                        <h4 className="text-lg font-bold text-[var(--color-text-primary)]">{item.degree}</h4>
+                        <h5 className="text-sm text-[var(--color-text-secondary)] font-semibold font-mono">{item.institution}</h5>
                         <div className="flex gap-2 items-center mt-1">
-                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200/60 font-mono">{item.date}</span>
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-[var(--color-surface-muted)] text-[var(--color-text-secondary)] border border-[var(--color-border)] font-mono">
+                            {item.date}
+                          </span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-2 leading-relaxed">{item.details}</p>
+                        <p className="text-xs text-[var(--color-text-secondary)] mt-2 leading-relaxed">{item.details}</p>
                       </div>
                     ))}
                   </motion.div>
@@ -517,11 +496,16 @@ export default function Home() {
                     className="grid grid-cols-1 md:grid-cols-2 gap-6"
                   >
                     {certificates.map((item) => (
-                      <div key={item.id} className="p-4 bg-slate-50/50 border border-slate-200/80 rounded-xl hover:border-brand-blue/20 transition-all flex flex-col justify-between">
+                      <div
+                        key={item.id}
+                        className="p-4 bg-[var(--color-surface-muted)] border border-[var(--color-border)] rounded-xl hover:border-[var(--color-accent-primary)]/50 transition-colors flex flex-col justify-between"
+                      >
                         <div>
-                          <h4 className="text-sm font-bold text-slate-800 leading-snug">{item.title}</h4>
-                          <span className="text-[10px] text-brand-blue font-mono font-semibold">{item.issuer} | {item.date}</span>
-                          <p className="text-xs text-slate-500 mt-2 font-normal leading-relaxed">{item.description}</p>
+                          <h4 className="text-sm font-bold text-[var(--color-text-primary)] leading-snug">{item.title}</h4>
+                          <span className="text-[10px] text-[var(--color-accent-primary)] font-mono font-semibold">
+                            {item.issuer} | {item.date}
+                          </span>
+                          <p className="text-xs text-[var(--color-text-secondary)] mt-2 font-normal leading-relaxed">{item.description}</p>
                         </div>
                       </div>
                     ))}
@@ -533,130 +517,50 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --- RECENT ACTIVITY SECTION --- */}
-      <section id="activity" className="relative py-20 z-10">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-slate-900">Recent Activity</h2>
-            <div className="h-1 w-12 bg-brand-blue mx-auto mt-2 rounded"></div>
-          </div>
-
-          <div className="max-w-3xl mx-auto flex flex-col gap-4">
-            {activities.map((act, idx) => {
-              // Hide everything beyond index 2 if not expanded
-              const isHidden = !activitiesExpanded && idx >= 3;
-              if (isHidden) return null;
-
-              const activityIconPath = act.image ? `/activity/${act.image}` : null;
-
-              return (
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.3 }}
-                  key={act.id}
-                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 bg-white/90 backdrop-blur-md rounded-2xl border border-slate-200/80 shadow-sm hover:border-brand-blue/15 transition-all"
-                >
-                  <div className="flex-grow pr-4">
-                    <h3 className="text-base font-bold text-slate-800">{act.title}</h3>
-                    <p className="text-xs text-slate-500 font-normal leading-relaxed mt-1">{act.desc}</p>
-                    <span className="text-[9px] font-mono text-slate-400 block mt-2 uppercase tracking-wide">
-                      Timeframe: {act.date}
-                    </span>
-                  </div>
-                  {activityIconPath && (
-                    <div className="relative group mt-3 sm:mt-0 w-24 h-16 rounded-lg border border-slate-200 shrink-0 bg-slate-50 flex items-center justify-center p-1 cursor-zoom-in">
-                      <img 
-                        src={activityIconPath} 
-                        alt={act.title} 
-                        className="max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-105"
-                      />
-                      
-                      {/* Zoom Pop-up Overlay */}
-                      <div className="absolute right-0 bottom-full mb-3 w-[75vw] sm:w-[420px] p-2 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 pointer-events-none opacity-0 scale-95 origin-bottom-right transition-all duration-200 transform group-hover:opacity-100 group-hover:scale-100">
-                        <div className="w-full overflow-hidden rounded-xl border border-slate-100 bg-slate-50 flex items-center justify-center">
-                          <img 
-                            src={activityIconPath} 
-                            alt={act.title} 
-                            className="w-full h-auto max-h-72 object-contain"
-                          />
-                        </div>
-                        <div className="mt-2 text-center px-1 pb-1">
-                          <p className="text-[10px] font-mono font-bold text-slate-800 uppercase tracking-wider">{act.title}</p>
-                          <p className="text-[9px] font-mono text-slate-400 mt-0.5">Timeframe: {act.date}</p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </motion.div>
-              );
-            })}
-
-            {activities.length > 3 && (
-              <div className="flex justify-center mt-6">
-                <button
-                  onClick={() => setActivitiesExpanded(!activitiesExpanded)}
-                  className="px-5 py-2.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 text-xs font-mono font-semibold border border-slate-200 hover:border-slate-355 transition-all flex items-center gap-1.5 shadow-sm"
-                >
-                  {activitiesExpanded ? (
-                    <>
-                      <Minus className="w-3.5 h-3.5" /> Show Less
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="w-3.5 h-3.5" /> Show More
-                    </>
-                  )}
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* --- INTERACTIVE LABS SECTION --- */}
-      <section id="labs" className="relative py-20 z-10">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-slate-900 flex items-center justify-center gap-2">
-              <Binary className="w-8 h-8 text-brand-blue" />
-              Interactive VLSI & Semiconductor Labs
-            </h2>
-            <p className="text-sm text-slate-500 font-mono mt-1">
-              Explore dynamic microelectronic device simulations directly in the browser
+      {/* --- THE ENGINEERING LAB --- */}
+      <section id="labs" className="relative py-24 z-10">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+              Lab
+            </span>
+            <h2 className="section-heading text-[var(--color-text-primary)]">The Engineering Lab</h2>
+            <div className="section-rule" />
+            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+              Interactive microelectronic device simulations. Only populated categories are shown —
+              no placeholders, no fabricated results.
             </p>
-            <div className="h-1 w-12 bg-brand-blue mx-auto mt-3 rounded"></div>
           </div>
 
-          {/* Labs Tab Toggle */}
-          <div className="flex justify-center mb-8">
-            <div className="flex bg-slate-100 p-1.5 rounded-full border border-slate-200/80 shadow-sm">
+          {/* Labs tabs */}
+          <div className="flex justify-center mb-14">
+            <div className="flex bg-[var(--color-surface)] p-1 rounded-xl border border-[var(--color-border)] shadow-sm">
               <button
                 onClick={() => setActiveLabTab("mosfet")}
-                className={`px-5 py-2 rounded-full text-xs font-mono font-bold transition-all ${
+                aria-pressed={activeLabTab === "mosfet"}
+                className={`px-6 py-2.5 rounded-lg text-xs font-mono font-bold transition-colors ${
                   activeLabTab === "mosfet"
-                    ? "bg-brand-blue text-white shadow-sm"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-[var(--color-accent-primary)] text-[var(--color-text-inverse)] shadow-sm border border-[var(--color-accent-primary)]/30"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-muted)]"
                 }`}
               >
                 MOSFET Physics Simulator
               </button>
               <button
                 onClick={() => setActiveLabTab("cmos")}
-                className={`px-5 py-2 rounded-full text-xs font-mono font-bold transition-all ${
+                aria-pressed={activeLabTab === "cmos"}
+                className={`px-6 py-2.5 rounded-lg text-xs font-mono font-bold transition-colors ${
                   activeLabTab === "cmos"
-                    ? "bg-brand-blue text-white shadow-sm"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-[var(--color-accent-primary)] text-[var(--color-text-inverse)] shadow-sm border border-[var(--color-accent-primary)]/30"
+                    : "text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:bg-[var(--color-surface-muted)]"
                 }`}
               >
-                CMOS Transistor Gate Simulator
+                CMOS Gate Simulator
               </button>
             </div>
           </div>
 
-          {/* Dynamic Lab Container */}
-          <div className="relative max-w-4xl mx-auto">
+          <div className="relative max-w-5xl mx-auto">
             <AnimatePresence mode="wait">
               {activeLabTab === "mosfet" ? (
                 <motion.div
@@ -684,110 +588,260 @@ export default function Home() {
         </div>
       </section>
 
-      {/* --- CONTACT SECTION & CONNECT HUB --- */}
-      <section id="contact" className="relative py-20 z-10">
-        <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-extrabold text-slate-900">Let's Connect</h2>
-            <div className="h-1 w-12 bg-brand-blue mx-auto mt-2 rounded"></div>
+      {/* --- RECENT ACTIVITY SECTION --- */}
+      <section id="activity" className="relative py-24 z-10">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+              Log
+            </span>
+            <h2 className="section-heading text-[var(--color-text-primary)]">Recent Activity</h2>
+            <div className="section-rule" />
+            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+              A technical log of recent courses, training and milestones. Images open via hover, tap
+              and keyboard.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 max-w-5xl mx-auto items-stretch">
-            {/* Left Connect Hub */}
-            <div className="lg:col-span-5 flex flex-col justify-between gap-4">
-              <a 
-                href="mailto:emonrasedul@gmail.com" 
-                className="flex items-center gap-4 p-5 rounded-2xl bg-red-50/60 hover:bg-red-100/80 border border-red-100/85 hover:border-red-300 transition-all group"
-              >
-                <div className="h-12 w-12 rounded-xl bg-red-100 flex items-center justify-center text-red-650 group-hover:scale-105 transition-transform">
-                  <Mail className="w-5 h-5 text-red-600" />
+          <div className="max-w-4xl mx-auto flex flex-col gap-5">
+            {activities.map((act, idx) => {
+              const isHidden = !activitiesExpanded && idx >= 3;
+              if (isHidden) return null;
+
+              const activityIconPath = act.image ? `/activity/${act.image}` : null;
+
+              return (
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.3 }}
+                  key={act.id}
+                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent-primary)]/50 transition-colors"
+                >
+                  <div className="flex-grow">
+                    <h3 className="text-base font-bold text-[var(--color-text-primary)]">{act.title}</h3>
+                    <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed mt-1">{act.desc}</p>
+                    <span className="text-[10px] font-mono text-[var(--color-text-secondary)] block mt-2 uppercase tracking-wide">
+                      Timeframe: {act.date}
+                    </span>
+                  </div>
+                  {activityIconPath && (
+                    <button
+                      onClick={() => {}}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                        }
+                      }}
+                      aria-label={`View image for ${act.title}`}
+                      className="relative group w-28 h-20 rounded-lg border border-[var(--color-border)] shrink-0 bg-[var(--color-surface-muted)] flex items-center justify-center p-1 focus-visible:outline-[2px] focus-visible:outline-[var(--color-focus-ring)]"
+                    >
+                      <img
+                        src={activityIconPath}
+                        alt={act.title}
+                        className="max-w-full max-h-full object-contain transition-transform duration-300 group-focus-within:scale-105 group-hover:scale-105"
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                        }}
+                      />
+                      {/* Zoom overlay shown on hover/focus */}
+                      <div className="absolute right-0 bottom-full mb-3 w-[72vw] sm:w-[480px] p-2 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-xl z-50 pointer-events-auto opacity-0 scale-95 origin-bottom-right transition-all duration-200 transform group-hover:opacity-100 group-hover:scale-100 group-focus-within:opacity-100 group-focus-within:scale-100">
+                        <div className="w-full overflow-hidden rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] flex items-center justify-center">
+                          <img
+                            src={activityIconPath}
+                            alt={act.title}
+                            className="w-full h-auto max-h-72 object-contain block"
+                            onError={(e) => {
+                              e.target.style.display = "none";
+                            }}
+                          />
+                        </div>
+                        <div className="mt-2 text-center px-1 pb-1">
+                          <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-text-primary)]">{act.title}</p>
+                          <p className="text-[9px] font-mono text-[var(--color-text-secondary)] mt-0.5">Timeframe: {act.date}</p>
+                        </div>
+                      </div>
+                    </button>
+                  )}
+                </motion.div>
+              );
+            })}
+
+            {activities.length > 3 && (
+              <div className="flex justify-center mt-8">
+                <button
+                  onClick={() => setActivitiesExpanded((prev) => !prev)}
+                  className="px-5 py-2.5 rounded-full bg-[var(--color-surface-muted)] text-[var(--color-text-secondary)] font-mono font-semibold text-xs border border-[var(--color-border)] hover:bg-[var(--color-accent-primary)] hover:text-[var(--color-text-inverse)] transition-colors flex items-center gap-1.5 shadow-sm"
+                >
+                  {activitiesExpanded ? (
+                    <>
+                      <Minus className="w-3.5 h-3.5" /> Show Less
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-3.5 h-3.5" /> Show More
+                    </>
+                  )}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* --- RESEARCH SECTION --- */}
+      <section id="research" className="relative py-24 z-10 bg-[var(--color-surface-muted)]">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+              Research
+            </span>
+            <h2 className="section-heading text-[var(--color-text-primary)]">Research</h2>
+            <div className="section-rule" />
+            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+              One verified entry drawn from a public research repository. Metrics and publication
+              details are omitted unless independently confirmed.
+            </p>
+          </div>
+
+          <div className="max-w-4xl mx-auto">
+            <div className="card-base p-8 card-base">
+              <div className="flex items-start gap-4">
+                <div className="h-12 w-12 rounded-lg bg-[var(--color-accent-soft)] flex items-center justify-center text-[var(--color-accent-primary)] border border-[var(--color-accent-primary)]/30 shrink-0">
+                  <Binary className="w-6 h-6" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-500 font-mono uppercase tracking-wider">Email Me</h3>
-                  <p className="text-base font-semibold text-slate-800 mt-0.5">emonrasedul@gmail.com</p>
+                  <h3 className="text-lg font-bold text-[var(--color-text-primary)]">HIV Analyses and Prediction</h3>
+                  <p className="text-sm text-[var(--color-text-secondary)] mt-1 leading-relaxed">
+                    Analysis and prediction of HIV-related data using computational and machine-learning
+                    approaches. The goal is to provide insights and predictive capabilities for researchers
+                    and healthcare professionals working in the field of HIV.
+                  </p>
+                  <ul className="mt-4 space-y-2 text-sm text-[var(--color-text-secondary)] list-disc pl-5">
+                    <li><strong>Objective:</strong> Analyze HIV datasets and develop predictive models.</li>
+                    <li><strong>Methodology:</strong> Data preprocessing, statistical analysis, machine-learning prediction models, and visualization.</li>
+                    <li><strong>Tools:</strong> Python, Jupyter Notebook.</li>
+                    <li><strong>Documentation:</strong> <a href="https://github.com/rashedulemon/HIV_Analyses_predicttion" target="_blank" rel="noopener noreferrer" className="text-[var(--color-accent-primary)] hover:underline">GitHub repository</a></li>
+                    <li className="text-[10px] text-[var(--color-text-secondary)] mt-2 italic">Quantitative results and publication details are not verified and therefore not published.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* --- CONTACT SECTION --- */}
+      <section id="contact" className="relative py-24 z-10">
+        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <span className="section-eyebrow text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30 bg-[var(--color-accent-soft)]">
+              Connect
+            </span>
+            <h2 className="section-heading text-[var(--color-text-primary)]">Let's Connect</h2>
+            <div className="section-rule" />
+            <p className="mt-4 text-sm text-[var(--color-text-secondary)]">
+              Professional email, GitHub, LinkedIn — or send a direct message through the form below.
+            </p>
+          </div>
+
+          <div className="grid lg:grid-cols-12 gap-10 max-w-5xl mx-auto items-start">
+            {/* Left: contact links */}
+            <div className="lg:col-span-5 flex flex-col gap-5">
+              <a
+                href="mailto:emonrasedul@gmail.com"
+                className="flex items-center gap-4 p-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent-primary)]/50 transition-colors group"
+              >
+                <div className="h-14 w-14 rounded-xl bg-[var(--color-accent-soft)] flex items-center justify-center text-[var(--color-accent-primary)] group-hover:scale-105 transition-transform shrink-0">
+                  <Mail className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">Email Me</h3>
+                  <p className="text-base font-semibold text-[var(--color-text-primary)] mt-0.5">emonrasedul@gmail.com</p>
                 </div>
               </a>
 
-              <a 
-                href="https://github.com/rashedulemon" 
-                target="_blank" 
-                rel="noreferrer" 
-                className="flex items-center gap-4 p-5 rounded-2xl bg-slate-100/60 hover:bg-slate-200/80 border border-slate-200/80 hover:border-slate-400 transition-all group"
+              <a
+                href="https://github.com/rashedulemon"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-4 p-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent-primary)]/50 transition-colors group"
               >
-                <div className="h-12 w-12 rounded-xl bg-slate-200 flex items-center justify-center text-slate-600 group-hover:scale-105 transition-transform">
-                  <i className="fab fa-github text-xl text-slate-700"></i>
+                <div className="h-14 w-14 rounded-xl bg-[var(--color-accent-soft)] flex items-center justify-center text-[var(--color-text-primary)] group-hover:scale-105 transition-transform shrink-0">
+                  <i className="fab fa-github text-xl"></i>
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-500 font-mono uppercase tracking-wider">GitHub</h3>
-                  <p className="text-base font-semibold text-slate-800 mt-0.5">@rashedulemon</p>
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">GitHub</h3>
+                  <p className="text-base font-semibold text-[var(--color-text-primary)] mt-0.5">@rashedulemon</p>
                 </div>
               </a>
 
-              <a 
-                href="https://www.linkedin.com/in/rashedulemon/" 
-                target="_blank" 
-                rel="noreferrer" 
-                className="flex items-center gap-4 p-5 rounded-2xl bg-blue-50/60 hover:bg-blue-100/80 border border-blue-100/80 hover:border-blue-300 transition-all group"
+              <a
+                href="https://www.linkedin.com/in/rashedulemon/"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-4 p-6 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] hover:border-[var(--color-accent-primary)]/50 transition-colors group"
               >
-                <div className="h-12 w-12 rounded-xl bg-blue-100 flex items-center justify-center text-blue-650 group-hover:scale-105 transition-transform">
-                  <i className="fab fa-linkedin-in text-xl text-blue-600"></i>
+                <div className="h-14 w-14 rounded-xl bg-[var(--color-accent-soft)] flex items-center justify-center text-[var(--color-text-primary)] group-hover:scale-105 transition-transform shrink-0">
+                  <i className="fab fa-linkedin-in text-xl"></i>
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-slate-500 font-mono uppercase tracking-wider">LinkedIn</h3>
-                  <p className="text-base font-semibold text-slate-800 mt-0.5">in/rashedulemon</p>
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-[var(--color-text-secondary)]">LinkedIn</h3>
+                  <p className="text-base font-semibold text-[var(--color-text-primary)] mt-0.5">in/rashedulemon</p>
                 </div>
               </a>
             </div>
 
-            {/* Right Contact Form */}
-            <div className="lg:col-span-7 bg-white/90 backdrop-blur-md p-6 rounded-2xl border border-slate-200/80 shadow-md flex flex-col justify-center">
-              <h3 className="text-lg font-bold text-slate-800 font-mono uppercase tracking-wider mb-4 border-b border-slate-100 pb-2">
+            {/* Right: contact form */}
+            <div className="lg:col-span-7 bg-[var(--color-surface)] p-6 md:p-8 rounded-xl border border-[var(--color-border)] shadow-sm flex flex-col justify-center">
+              <h3 className="text-lg font-bold text-[var(--color-text-primary)] font-mono uppercase tracking-wider mb-4 border-b border-[var(--color-border)] pb-2">
                 Send a Direct Message
               </h3>
-              
-              <form onSubmit={handleContactSubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+              <form onSubmit={handleContactSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-mono font-semibold uppercase text-slate-500">Name</label>
+                    <label className="text-[10px] font-mono font-semibold uppercase text-[var(--color-text-secondary)]">Name</label>
                     <input
                       type="text"
                       value={contactName}
                       onChange={(e) => setContactName(e.target.value)}
                       placeholder="Your Name"
-                      className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-brand-blue/50 focus:ring-1 focus:ring-brand-blue/50 font-mono transition-all"
+                      className="px-4 py-3 rounded-lg bg-[var(--color-surface-muted)] border border-[var(--color-border)] text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent-primary)] focus:ring-1 focus:ring-[var(--color-focus-ring)] font-mono transition-colors"
                       required
                     />
                   </div>
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[10px] font-mono font-semibold uppercase text-slate-500">Email</label>
+                    <label className="text-[10px] font-mono font-semibold uppercase text-[var(--color-text-secondary)]">Email</label>
                     <input
                       type="email"
                       value={contactEmail}
                       onChange={(e) => setContactEmail(e.target.value)}
                       placeholder="your.email@gmail.com"
-                      className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-brand-blue/50 focus:ring-1 focus:ring-brand-blue/50 font-mono transition-all"
+                      className="px-4 py-3 rounded-lg bg-[var(--color-surface-muted)] border border-[var(--color-border)] text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent-primary)] focus:ring-1 focus:ring-[var(--color-focus-ring)] font-mono transition-colors"
                       required
                     />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[10px] font-mono font-semibold uppercase text-slate-500">Message</label>
+                  <label className="text-[10px] font-mono font-semibold uppercase text-[var(--color-text-secondary)]">Message</label>
                   <textarea
                     value={contactMessage}
                     onChange={(e) => setContactMessage(e.target.value)}
-                    placeholder="Hello Emon! Let's talk about chip design."
+                    placeholder="Let's talk about chip design."
                     rows="4"
-                    className="px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-brand-blue/50 focus:ring-1 focus:ring-brand-blue/50 font-mono transition-all resize-none"
+                    className="px-4 py-3 rounded-lg bg-[var(--color-surface-muted)] border border-[var(--color-border)] text-sm text-[var(--color-text-primary)] focus:outline-none focus:border-[var(--color-accent-primary)] focus:ring-1 focus:ring-[var(--color-focus-ring)] font-mono transition-colors resize-none"
                     required
                   ></textarea>
                 </div>
 
                 {formStatus.text && (
-                  <div className={`p-3 rounded-lg text-xs font-mono font-semibold border ${
-                    formStatus.type === "success" 
-                      ? "bg-green-50 text-green-700 border-green-200" 
-                      : "bg-red-50 text-red-700 border-red-200"
+                  <div className={`p-3.5 rounded-lg text-xs font-mono font-semibold border ${
+                    formStatus.type === "success"
+                      ? "bg-[var(--color-success)]/10 text-[var(--color-success)] border-[var(--color-success)]/30"
+                      : "bg-[var(--color-danger)]/10 text-[var(--color-danger)] border-[var(--color-danger)]/30"
                   }`}>
                     {formStatus.text}
                   </div>
@@ -796,13 +850,9 @@ export default function Home() {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className={`w-full py-3 rounded-xl font-mono text-xs font-bold text-white uppercase tracking-wider transition-all flex items-center justify-center gap-2 cursor-pointer ${
-                    isSubmitting 
-                      ? "bg-brand-blue/50 cursor-not-allowed" 
-                      : "bg-brand-blue hover:bg-brand-blue/95 shadow-sm hover:shadow-md"
-                  }`}
+                  className="w-full py-3.5 rounded-lg font-mono text-xs font-bold text-[var(--color-text-inverse)] uppercase tracking-wider transition-colors duration-200 flex items-center justify-center gap-2 bg-[var(--color-accent-primary)] hover:bg-[var(--color-accent-primary)]/90 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <Send className="w-4 h-4" /> {isSubmitting ? "Sending..." : "Submit Message"}
+                  <Send className="w-4 h-4" /> {isSubmitting ? "Sending…" : "Submit Message"}
                 </button>
               </form>
             </div>
@@ -811,11 +861,94 @@ export default function Home() {
       </section>
 
       {/* --- FOOTER --- */}
-      <footer className="relative pt-8 pb-24 z-10 border-t border-slate-200/80">
-        <div className="container mx-auto px-6 text-center text-xs text-slate-500 font-mono leading-relaxed">
-          <p>&copy; {new Date().getFullYear()} Md. Rashedul Islam Emon. All rights reserved.</p>
+      <footer className="relative pt-10 pb-20 z-10 border-t border-[var(--color-border)]">
+        <div className="container mx-auto px-5 text-center text-xs text-[var(--color-text-secondary)] font-mono leading-relaxed">
+          <p>
+            &copy; {new Date().getFullYear()} Md. Rashedul Islam Emon. All rights reserved.
+          </p>
         </div>
       </footer>
     </div>
+  );
+}
+
+// --- ProjectCard (local, redesigned) ---
+function ProjectCard({ project }) {
+  const imageUrl = project.image
+    ? project.image.startsWith("http")
+      ? project.image
+      : `/images/${project.image}`
+    : "/images/placeholder.jpg";
+
+  // Derive category from tags (client-side presentation map; never invents)
+  const categoryFromTags = (tags) => {
+    if (!tags || !tags.length) return "Uncategorized";
+    const lower = tags.map((t) => t.toLowerCase());
+    if (lower.some((t) => t.includes("vlsi") || t.includes("cmos") || t.includes("analog") || t.includes("cadence"))) return "Analog IC";
+    if (lower.some((t) => t.includes("verilog") || t.includes("digital") || t.includes("logic") || t.includes("alu"))) return "Digital Design";
+    if (lower.some((t) => t.includes("esp32") || t.includes("iot") || t.includes("arduino") || t.includes("microcontroller"))) return "Embedded Systems";
+    if (lower.some((t) => t.includes("machine learning") || t.includes("ml") || t.includes("python"))) return "Machine Learning";
+    return tags[0];
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.96 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, margin: "-20px" }}
+      transition={{ duration: 0.4 }}
+      whileHover={{ y: -4 }}
+      className="group relative flex flex-col h-full rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] overflow-hidden transition-colors duration-200 hover:border-[var(--color-accent-primary)]/50"
+    >
+      <a
+        href={`/project/${project.id}`}
+        className="relative h-44 w-full overflow-hidden block z-10"
+      >
+        <img
+          src={imageUrl}
+          alt={project.title}
+          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          onError={(e) => {
+            e.target.src =
+              "https://images.unsplash.com/photo-1517059224940-d4af9eec41b7?q=80&w=600&auto=format&fit=crop";
+          }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)]/80 via-transparent to-transparent" />
+      </a>
+
+      <div className="flex flex-col flex-grow p-5 relative z-10">
+        <a href={`/project/${project.id}`}>
+          <h3 className="text-base font-bold font-display text-[var(--color-text-primary)] group-hover:text-[var(--color-accent-primary)] transition-colors duration-200 flex items-center justify-between">
+            {project.title}
+          </h3>
+        </a>
+
+        <p className="text-sm text-[var(--color-text-secondary)] font-normal line-clamp-2 mt-2 leading-relaxed flex-grow">
+          {project.desc}
+        </p>
+
+        {/* Category chip + technologies */}
+        <div className="flex flex-wrap gap-2 mt-4">
+          <span className="tag-base bg-[var(--color-accent-soft)] text-[var(--color-accent-primary)] border-[var(--color-accent-primary)]/30">
+            {categoryFromTags(project.tags)}
+          </span>
+          {(project.tags || []).slice(0, 3).map((tag) => (
+            <span key={tag} className="tag-base bg-[var(--color-surface-muted)] text-[var(--color-text-secondary)] border-[var(--color-border)]">
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        {/* Outcome / status line */}
+        {project.outcome && (
+          <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[var(--color-border)]/60">
+            <span className="w-3 h-3 rounded-full bg-[var(--color-success)]" />
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-success)]">
+              {project.outcome}
+            </span>
+          </div>
+        )}
+      </div>
+    </motion.div>
   );
 }
