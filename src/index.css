@@ -1,123 +1,66 @@
 @import "tailwindcss";
 
-/* ============================================================================
-   SILICON / ENGINEERING INTELLIGENCE design tokens
-   Light (#F5F7FA) / Dark (#080E19) — both must meet WCAG 2.2 AA
-   ============================================================================ */
-
 @theme {
-  /* Typography */
-  --font-sans: 'Space Grotesk', sans-serif;
-  --font-serif: serif;
-  --font-mono: 'IBM Plex Mono', monospace;
-
-  /* Core palette — exact guide values */
-  --color-bg-light: #F5F7FA;
-  --color-bg-dark: #080E19;
-  --color-surface-light: #FFFFFF;
-  --color-surface-dark: #111C2C;
-  --color-text-primary-light: #152238;
-  --color-text-primary-dark: #E8EEF8;
-  --color-text-secondary-light: #64748B;
-  --color-text-secondary-dark: #94A3B8;
-  --color-accent-primary-light: #2563EB;
-  --color-accent-primary-dark: #60A5FA;
-  --color-accent-secondary-light: #06B6D4;
-  --color-accent-secondary-dark: #22D3EE;
-  --color-border-light: #E2E8F0;
-  --color-border-dark: #26364A;
-  --color-grid-light: #DCE4EF;
-  --color-grid-dark: #1B2A40;
-
-  /* Derived semantic tokens */
-  --color-surface-muted-light: #F1F4F8;
-  --color-surface-muted-dark: #132036;
-  --color-surface-raised-light: #FFFFFF;
-  --color-surface-raised-dark: #17243A;
-  --color-text-inverse-light: #FFFFFF;
-  --color-text-inverse-dark: #080E19;
-  --color-accent-soft-light: #EAF1FD;
-  --color-accent-soft-dark: #0D1B33;
-
-  /* State colors (AA-verified pairings) */
-  --color-success-light: #065F46;
-  --color-success-dark: #34D399;
-  --color-warning-light: #92400E;
-  --color-warning-dark: #FBBF24;
-  --color-danger-light: #991B1B;
-  --color-danger-dark: #F87171;
-  --color-info-light: #2563EB;
-  --color-info-dark: #60A5FA;
-
-  /* Focus ring */
-  --color-focus-ring-light: rgba(37, 99, 235, 0.5);
-  --color-focus-ring-dark: rgba(96, 165, 250, 0.5);
-
-  /* Fonts */
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Inter', sans-serif;
-  --font-technical: 'IBM Plex Mono', monospace;
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  
+  --color-dark-bg: #f8fafc;
+  --color-dark-card: #ffffff;
+  --color-brand-blue: #1d4ed8;
+  --color-brand-cyan: #0284c7;
+  --color-brand-green: #15803d;
+  --color-cyber-purple: #6d28d9;
 }
 
-/* Resolve semantic tokens by theme */
-[data-theme="dark"] {
-  --color-bg: var(--color-bg-dark);
-  --color-surface: var(--color-surface-dark);
-  --color-text-primary: var(--color-text-primary-dark);
-  --color-text-secondary: var(--color-text-secondary-dark);
-  --color-accent-primary: var(--color-accent-primary-dark);
-  --color-accent-secondary: var(--color-accent-secondary-dark);
-  --color-border: var(--color-border-dark);
-  --color-grid: var(--color-grid-dark);
-  --color-surface-muted: var(--color-surface-muted-dark);
-  --color-surface-raised: var(--color-surface-raised-dark);
-  --color-text-inverse: var(--color-text-inverse-dark);
-  --color-accent-soft: var(--color-accent-soft-dark);
-  --color-success: var(--color-success-dark);
-  --color-warning: var(--color-warning-dark);
-  --color-danger: var(--color-danger-dark);
-  --color-info: var(--color-info-dark);
-  --color-focus-ring: var(--color-focus-ring-dark);
+@utility glow-cyan {
+  box-shadow: none;
 }
 
-:where(:not([data-theme="dark"])) {
-  --color-bg: var(--color-bg-light);
-  --color-surface: var(--color-surface-light);
-  --color-text-primary: var(--color-text-primary-light);
-  --color-text-secondary: var(--color-text-secondary-light);
-  --color-accent-primary: var(--color-accent-primary-light);
-  --color-accent-secondary: var(--color-accent-secondary-light);
-  --color-border: var(--color-border-light);
-  --color-grid: var(--color-grid-light);
-  --color-surface-muted: var(--color-surface-muted-light);
-  --color-surface-raised: var(--color-surface-raised-light);
-  --color-text-inverse: var(--color-text-inverse-light);
-  --color-accent-soft: var(--color-accent-soft-light);
-  --color-success: var(--color-success-light);
-  --color-warning: var(--color-warning-light);
-  --color-danger: var(--color-danger-light);
-  --color-info: var(--color-info-light);
-  --color-focus-ring: var(--color-focus-ring-light);
+@utility glow-green {
+  box-shadow: none;
 }
 
-/* Base styles — apply before any component renders */
-html {
-  scroll-behavior: smooth;
+@utility glow-purple {
+  box-shadow: none;
 }
 
-body {
-  @apply bg-[var(--color-bg)] text-[var(--color-text-primary)] antialiased;
-  transition: background-color 200ms ease, color 200ms ease;
-  overflow-x: hidden;
+@utility glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(226, 232, 240, 0.8);
 }
 
-/* No hardcoded dark body — data-theme drives it */
+@utility circuit-trace {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: tracePulse 6s ease-in-out infinite;
+}
 
-/* Focus-visible: visible in both themes */
-:focus-visible {
-  outline: 2px solid var(--color-focus-ring);
-  outline-offset: 2px;
-  border-radius: 2px;
+/* Animations & Keyframes */
+@layer base {
+  @keyframes tracePulse {
+    0% {
+      stroke-dashoffset: 1000;
+      stroke: rgba(29, 78, 216, 0.05);
+    }
+    50% {
+      stroke-dashoffset: 0;
+      stroke: rgba(29, 78, 216, 0.3);
+    }
+    100% {
+      stroke-dashoffset: -1000;
+      stroke: rgba(29, 78, 216, 0.05);
+    }
+  }
+
+  @keyframes infiniteScroll {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 /* Custom Scrollbar */
@@ -127,55 +70,21 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-bg);
+  background: #f1f5f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-text-secondary);
+  background: #cbd5e1;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--color-text-primary);
+  background: #94a3b8;
+  border: 1px solid #0284c7;
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-
-/* Section header pattern (mono eyebrow + Space Grotesk heading + rule) */
-.section-header {
-  @apply mb-12 text-center;
-}
-.section-eyebrow {
-  @apply inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider;
-}
-.section-heading {
-  @apply mt-2 text-3xl md:text-4xl font-extrabold tracking-tight;
-}
-.section-rule {
-  @apply h-[1px] w-16 bg-[var(--color-accent-primary)] mx-auto mt-2 rounded;
-}
-
-/* Card base: sharp surface + hairline border */
-.card-base {
-  @apply rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-primary)] transition-colors duration-200;
-}
-
-/* Chip / tag base */
-.tag-base {
-  @apply inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-mono font-semibold uppercase tracking-wider;
-}
-
-/* Technical grid background utilities */
-.tech-grid {
-  @apply absolute inset-0 pointer-events-none z-0;
+@utility tech-track {
+  display: flex;
+  width: max-content;
+  animation: infiniteScroll 25s linear infinite;
 }

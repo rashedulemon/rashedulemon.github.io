@@ -1,13 +1,8 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 import { fetchProjects } from "../firebase/db";
-import {
-  ArrowLeft,
-  Cpu,
-  BadgeAlert,
-  CheckCircle2,
-  X,
-} from "lucide-react";
+import CircuitBg from "../components/CircuitBg";
+import { ArrowLeft, Cpu, BadgeAlert, CheckCircle2, X } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 // Custom inline parser to avoid dependency conflicts on React 19
@@ -101,55 +96,39 @@ function parseInline(text, onImageClick) {
       const src = part.src.startsWith("http") ? part.src : `/images/${part.src}`;
       return (
         <span key={i} className="inline-block my-2 mx-1">
-          <button
-            type="button"
+          <img 
+            src={src} 
+            alt={part.alt} 
+            className="rounded-lg border border-slate-200 shadow-sm max-h-48 object-contain cursor-zoom-in inline-block hover:scale-[1.01] transition-transform duration-200"
             onClick={(e) => {
               e.stopPropagation();
               if (onImageClick) onImageClick(src, part.alt);
             }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                if (onImageClick) onImageClick(src, part.alt);
-              }
+            onError={(e) => {
+              e.target.src = "https://images.unsplash.com/photo-1517059224940-d4af9eec41b7?q=80&w=900";
             }}
-            aria-label={`View image: ${part.alt || "project image"}`}
-            className="inline-block p-1 rounded-md focus-visible:outline-[2px] focus-visible:outline-[var(--color-focus-ring)]"
-          >
-            <img
-              src={src}
-              alt={part.alt}
-              className="rounded-lg border border-[var(--color-border)] shadow-sm max-h-48 object-contain cursor-pointer inline-block transition-transform duration-200 group-focus-within:scale-[1.01]"
-              onError={(e) => {
-                e.target.style.display = "none";
-              }}
-            />
-          </button>
+          />
         </span>
       );
     }
     if (part.type === "link") {
       return (
-        <a
-          key={i}
-          href={part.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-[var(--color-accent-primary)] hover:underline font-semibold"
+        <a 
+          key={i} 
+          href={part.url} 
+          target="_blank" 
+          rel="noopener noreferrer" 
+          className="text-brand-blue hover:underline font-semibold"
         >
           {part.label}
         </a>
       );
     }
     if (part.type === "bold") {
-      return <strong key={i} className="font-bold text-[var(--color-text-primary)]">{part.text}</strong>;
+      return <strong key={i} className="font-bold text-slate-900">{part.text}</strong>;
     }
     if (part.type === "code") {
-      return (
-        <code key={i} className="bg-[var(--color-surface-muted)] text-[var(--color-text-primary)] px-1.5 py-0.5 rounded font-[var(--font-technical)] text-[11px] border border-[var(--color-border)]/80">
-          {part.text}
-        </code>
-      );
+      return <code key={i} className="bg-slate-100 text-slate-800 px-1.5 py-0.5 rounded font-mono text-[11px] border border-slate-200/80">{part.text}</code>;
     }
     return part.text;
   });
@@ -172,7 +151,7 @@ function MarkdownRenderer({ text, onImageClick }) {
   const blocks = normalizedText.split(/\n\n+/);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {blocks.map((block, index) => {
         const trimmedBlock = block.trim();
         if (!trimmedBlock) return null;
@@ -180,21 +159,21 @@ function MarkdownRenderer({ text, onImageClick }) {
         // 1. Headings
         if (trimmedBlock.startsWith("### ")) {
           return (
-            <h3 key={index} className="text-sm font-bold font-[var(--font-technical)] text-[var(--color-text-primary)] uppercase tracking-wide mt-8 mb-2 border-b border-[var(--color-border)]/40 pb-1">
+            <h3 key={index} className="text-sm font-bold font-mono text-slate-800 uppercase tracking-wide mt-6 mb-2">
               {parseInline(trimmedBlock.slice(4), onImageClick)}
             </h3>
           );
         }
         if (trimmedBlock.startsWith("## ")) {
           return (
-            <h2 key={index} className="text-base font-bold font-display text-[var(--color-text-primary)] mt-10 mb-3 border-b border-[var(--color-border)]/50 pb-1.5">
+            <h2 key={index} className="text-base font-bold text-slate-800 mt-8 mb-3 border-b border-slate-200/80 pb-1">
               {parseInline(trimmedBlock.slice(3), onImageClick)}
             </h2>
           );
         }
         if (trimmedBlock.startsWith("# ")) {
           return (
-            <h1 key={index} className="text-lg font-extrabold font-display text-[var(--color-text-primary)] mt-12 mb-5 tracking-tight">
+            <h1 key={index} className="text-lg font-extrabold text-slate-900 mt-10 mb-4">
               {parseInline(trimmedBlock.slice(2), onImageClick)}
             </h1>
           );
@@ -205,7 +184,7 @@ function MarkdownRenderer({ text, onImageClick }) {
         const isBulletList = lines.every((line) => /^\s*[-*•]\s+/.test(line));
         if (isBulletList) {
           return (
-            <ul key={index} className="list-disc pl-6 space-y-2 text-[var(--color-text-secondary)] my-4">
+            <ul key={index} className="list-disc pl-5 space-y-1.5 text-slate-650 my-3">
               {lines.map((line, lIdx) => {
                 const content = line.replace(/^\s*[-*•]\s+/, "");
                 return <li key={lIdx}>{parseInline(content, onImageClick)}</li>;
@@ -218,7 +197,7 @@ function MarkdownRenderer({ text, onImageClick }) {
         const isNumberedList = lines.every((line) => /^\s*\d+\.\s+/.test(line));
         if (isNumberedList) {
           return (
-            <ol key={index} className="list-decimal pl-6 space-y-2 text-[var(--color-text-secondary)] my-4">
+            <ol key={index} className="list-decimal pl-5 space-y-1.5 text-slate-650 my-3">
               {lines.map((line, lIdx) => {
                 const content = line.replace(/^\s*\d+\.\s+/, "");
                 return <li key={lIdx}>{parseInline(content, onImageClick)}</li>;
@@ -232,7 +211,7 @@ function MarkdownRenderer({ text, onImageClick }) {
         if (isBlockquote) {
           const content = lines.map((line) => line.replace(/^>\s?/, "")).join("\n");
           return (
-            <blockquote key={index} className="border-l-3 border-[var(--color-accent-secondary)] pl-5 py-2 italic text-[var(--color-text-secondary)] my-4 bg-[var(--color-surface-muted)] rounded-r-lg">
+            <blockquote key={index} className="border-l-4 border-slate-350 pl-4 py-1.5 italic text-slate-500 my-4 bg-slate-50 rounded-r-xl">
               {renderParagraphLines(content, onImageClick)}
             </blockquote>
           );
@@ -252,60 +231,46 @@ function MarkdownRenderer({ text, onImageClick }) {
             }
           }
           return (
-            <figure key={index} className="my-6">
+            <pre key={index} className="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto my-4 shadow-sm border border-slate-800">
               {language && (
-                <div className="text-[10px] font-[var(--font-technical)] font-semibold uppercase mb-2 border-b border-[var(--color-border)]/50 pb-1 select-none">
+                <div className="text-[10px] text-slate-400 font-semibold uppercase mb-2 border-b border-slate-800/60 pb-1 select-none">
                   {language}
                 </div>
               )}
-              <pre className="bg-[#080E19] text-[#E8EEF8] p-4 rounded-lg font-[var(--font-technical)] text-[11px] overflow-x-auto border border-[var(--color-border)] shadow-sm">
-                <code>{codeText}</code>
-              </pre>
-            </figure>
+              <code>{codeText}</code>
+            </pre>
           );
         }
 
-        // 6. Standalone image block (keyboard-activatable)
+        // 6. Standalone image block
         const imageMatch = trimmedBlock.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
         if (imageMatch) {
           const alt = imageMatch[1];
           const rawSrc = imageMatch[2];
           const src = rawSrc.startsWith("http") ? rawSrc : `/images/${rawSrc}`;
           return (
-            <div key={index} className="my-8 flex flex-col items-center gap-3">
-              <button
-                type="button"
+            <div key={index} className="my-6 flex flex-col items-center gap-2">
+              <div 
+                className="relative group overflow-hidden rounded-xl border border-slate-200 bg-white max-h-[450px] cursor-zoom-in"
                 onClick={() => onImageClick(src, alt)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onImageClick(src, alt);
-                  }
-                }}
-                aria-label={`View image: ${alt || "project image"}`}
-                className="relative group overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] max-h-[450px] cursor-pointer focus-visible:outline-[2px] focus-visible:outline-[var(--color-focus-ring)]"
               >
-                <img
-                  src={src}
-                  alt={alt}
-                  className="max-w-full max-h-[450px] object-contain transition-transform duration-300 group-focus-within:scale-[1.01]"
+                <img 
+                  src={src} 
+                  alt={alt} 
+                  className="max-w-full max-h-[450px] object-contain transition-transform duration-300 group-hover:scale-[1.01]"
                   onError={(e) => {
-                    e.target.style.display = "none";
+                    e.target.src = "https://images.unsplash.com/photo-1517059224940-d4af9eec41b7?q=80&w=900";
                   }}
                 />
-              </button>
-              {alt && (
-                <span className="text-[11px] font-[var(--font-technical)] text-[var(--color-text-secondary)] italic">
-                  {alt}
-                </span>
-              )}
+              </div>
+              {alt && <span className="text-[11px] text-slate-400 font-mono italic">{alt}</span>}
             </div>
           );
         }
 
         // 7. Standard text block
         return (
-          <p key={index} className="text-[var(--color-text-secondary)] leading-relaxed font-normal text-sm">
+          <p key={index} className="text-slate-650 leading-relaxed font-normal">
             {renderParagraphLines(trimmedBlock, onImageClick)}
           </p>
         );
@@ -349,10 +314,11 @@ export default function ProjectDetail() {
 
   if (loading) {
     return (
-      <div className="relative min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] flex items-center justify-center font-[var(--font-technical)] text-sm z-10">
+      <div className="relative min-h-screen bg-slate-50 text-slate-800 flex items-center justify-center font-mono text-sm z-10">
+        <CircuitBg />
         <div className="flex flex-col items-center gap-3 relative z-10">
-          <Cpu className="w-8 h-8 text-[var(--color-accent-primary)] animate-spin" />
-          <span className="text-[var(--color-text-secondary)]">Fetching device records…</span>
+          <Cpu className="w-8 h-8 text-brand-blue animate-spin" />
+          <span className="text-slate-650">Fetching device records...</span>
         </div>
       </div>
     );
@@ -360,92 +326,69 @@ export default function ProjectDetail() {
 
   if (!project) {
     return (
-      <div className="relative min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] flex items-center justify-center font-[var(--font-technical)] text-sm z-10">
-        <div className="flex flex-col items-center gap-4 relative z-10 bg-[var(--color-surface)] p-8 rounded-xl border border-[var(--color-border)] shadow-md max-w-md text-center">
-          <BadgeAlert className="w-12 h-12 text-[var(--color-danger)]" />
+      <div className="relative min-h-screen bg-slate-50 text-slate-800 flex items-center justify-center font-mono text-sm z-10">
+        <CircuitBg />
+        <div className="flex flex-col items-center gap-4 relative z-10 bg-white/80 p-8 rounded-2xl border border-slate-200/80 shadow-md max-w-md text-center">
+          <BadgeAlert className="w-12 h-12 text-red-500" />
           <div>
-            <h3 className="text-base font-bold text-[var(--color-text-primary)]">Record Not Found</h3>
-            <p className="text-xs text-[var(--color-text-secondary)] mt-1 leading-relaxed">The project ID specified does not exist in the database archives.</p>
+            <h3 className="text-base font-bold text-slate-900">Record Not Found</h3>
+            <p className="text-xs text-slate-500 mt-1 leading-relaxed">The project ID specified does not exist in the database archives.</p>
           </div>
-          <Link
-            to="/#projects"
-            className="px-4 py-2 bg-[var(--color-accent-primary)] text-[var(--color-text-inverse)] font-semibold rounded-lg text-xs hover:bg-[var(--color-text-primary)] transition-colors shadow-sm"
-          >
-            <ArrowLeft className="w-3.5 h-3.5 mr-1.5" /> Return to Projects
+          <Link to="/" className="px-4 py-2 bg-brand-blue text-white font-semibold rounded-lg text-xs hover:bg-brand-blue/90 transition-all shadow-sm">
+            Return to Core Shell
           </Link>
         </div>
       </div>
     );
   }
 
-  const imageUrl = project.image
-    ? project.image.startsWith("http")
-      ? project.image
-      : `/images/${project.image}`
+  const imageUrl = project.image 
+    ? (project.image.startsWith("http") ? project.image : `/images/${project.image}`)
     : "/images/placeholder.jpg";
 
   return (
-    <div className="relative min-h-screen bg-[var(--color-bg)] text-[var(--color-text-primary)] z-10">
-      {/* Simplified public header for project detail */}
-      <header className="sticky top-0 z-40 border-b border-[var(--color-border)] bg-[var(--color-surface)]/95 backdrop-blur supports-[backdrop-filter]:bg-[var(--color-surface)]/80">
-        <div className="container mx-auto px-5 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link
-              to="/"
-              onClick={(e) => {
-                e.preventDefault();
-                window.location.hash = "#projects";
-              }}
-              className="flex items-center gap-2"
-              aria-label="Rashedul Islam Emon — Portfolio home"
-            >
-              <span className="font-display font-bold text-[var(--color-text-primary)] tracking-tight text-lg">
-                Rashedul Islam Emon
-              </span>
-            </Link>
-            <div className="flex items-center gap-3">
-              <Link
-                to="/#projects"
-                className="flex items-center gap-2 px-3 py-2 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-muted)] text-[var(--color-text-secondary)] hover:text-[var(--color-text-primary)] hover:border-[var(--color-accent-primary)]/50 transition-colors text-sm font-mono font-medium"
-              >
-                <ArrowLeft className="w-3.5 h-3.5" /> Back to Projects
-              </Link>
-            </div>
-          </div>
-        </div>
-      </header>
+    <div className="relative min-h-screen bg-slate-50 text-slate-800 z-10">
+      <CircuitBg />
 
-      <div className="container mx-auto px-5 sm:px-6 lg:px-8 pt-20 pb-20 max-w-4xl relative z-10">
-        <motion.article
+      <div className="container mx-auto px-6 pt-24 pb-20 max-w-4xl relative z-10">
+        <Link 
+          to="/#projects" 
+          className="inline-flex items-center gap-2 text-xs font-mono font-bold text-brand-blue hover:text-brand-blue/80 mb-8 border border-slate-200 hover:border-slate-355 bg-white/80 px-4 py-2 rounded-full transition-all shadow-sm"
+        >
+          <ArrowLeft className="w-4 h-4" /> Return to Shell
+        </Link>
+
+        <motion.article 
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
-          className="rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] shadow-sm overflow-hidden"
+          className="glass-card rounded-2xl overflow-hidden shadow-lg border border-slate-200/50"
         >
-          {/* Cover image */}
-          <div className="h-64 md:h-80 w-full relative overflow-hidden">
-            <img
-              src={imageUrl}
-              alt={project.title}
-              className="w-full h-full object-cover transition-transform duration-350"
+          {/* Cover Image with Click to Zoom */}
+          <div 
+            className="h-64 md:h-96 w-full relative overflow-hidden group cursor-zoom-in"
+            onClick={() => setZoomImage({ src: imageUrl, alt: project.title })}
+          >
+            <img 
+              src={imageUrl} 
+              alt={project.title} 
+              className="w-full h-full object-cover transition-transform duration-350 group-hover:scale-[1.02]"
               onError={(e) => {
-                e.target.style.display = "none";
+                e.target.src = "https://images.unsplash.com/photo-1517059224940-d4af9eec41b7?q=80&w=900"; // Fallback placeholder
               }}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-surface)]/90 via-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-white/90 via-white/10 to-transparent"></div>
           </div>
 
           <div className="p-6 md:p-10 flex flex-col gap-6">
             <div>
-              <h1 className="font-display text-3xl md:text-5xl font-bold tracking-tight text-[var(--color-text-primary)] leading-[1.05]">
-                {project.title}
-              </h1>
-
-              <div className="flex flex-wrap gap-2 items-center mt-4">
-                {(project.tags || []).map((tag) => (
-                  <span
+              <h1 className="text-2xl md:text-4xl font-extrabold text-slate-900">{project.title}</h1>
+              
+              <div className="flex flex-wrap gap-2 items-center mt-3">
+                {project.tags && project.tags.map((tag) => (
+                  <span 
                     key={tag}
-                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider text-[var(--color-accent-primary)] bg-[var(--color-accent-soft)] border border-[var(--color-accent-primary)]/30"
+                    className="px-2.5 py-0.5 rounded bg-slate-150 text-slate-650 text-xs font-mono border border-slate-200/60"
                   >
                     {tag}
                   </span>
@@ -454,24 +397,20 @@ export default function ProjectDetail() {
             </div>
 
             {project.outcome && (
-              <div className="flex items-center gap-3 p-5 rounded-lg border border-[var(--color-success)]/30 bg-[var(--color-success)]/10">
-                <CheckCircle2 className="w-5 h-5 text-[var(--color-success)] shrink-0" />
+              <div className="flex items-center gap-2 p-4 rounded-xl bg-green-50 border border-green-200 text-green-700 font-mono text-sm leading-relaxed">
+                <CheckCircle2 className="w-5 h-5 text-green-600 shrink-0" />
                 <div>
-                  <span className="text-[10px] uppercase text-[var(--color-success)]/70 block font-[var(--font-technical)] font-bold">
-                    Project Outcome
-                  </span>
-                  <span className="font-bold text-[var(--color-text-primary)]">{project.outcome}</span>
+                  <span className="text-[10px] uppercase text-green-600/70 block font-bold">PROJECT OUTCOME / VERIFICATION</span>
+                  <span className="font-bold text-green-800">{project.outcome}</span>
                 </div>
               </div>
             )}
 
-            <div className="border-t border-[var(--color-border)] pt-8 font-normal text-sm text-[var(--color-text-secondary)] leading-relaxed">
-              <h3 className="text-xs font-[var(--font-technical)] font-bold uppercase tracking-wider text-[var(--color-text-secondary)] mb-4 border-b border-[var(--color-border)]/40 pb-1">
-                Technical Description & Architecture
-              </h3>
-              <MarkdownRenderer
-                text={project.details || project.desc}
-                onImageClick={(src, alt) => setZoomImage({ src, alt })}
+            <div className="border-t border-slate-200/80 pt-6 font-normal text-sm text-slate-650 leading-relaxed">
+              <h3 className="text-xs font-bold text-slate-500 font-mono uppercase tracking-wider mb-4">Technical Description & Architecture</h3>
+              <MarkdownRenderer 
+                text={project.details || project.desc} 
+                onImageClick={(src, alt) => setZoomImage({ src, alt })} 
               />
             </div>
           </div>
@@ -481,41 +420,39 @@ export default function ProjectDetail() {
       {/* Click-to-Zoom Backdrop Blur Modal */}
       <AnimatePresence>
         {zoomImage && (
-          <motion.div
+          <motion.div 
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[var(--color-bg)]/80 backdrop-blur-md z-50 flex items-center justify-center p-4 cursor-pointer"
+            className="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4 cursor-zoom-out"
             onClick={() => setZoomImage(null)}
           >
-            <motion.div
+            <motion.div 
               initial={{ scale: 0.95 }}
               animate={{ scale: 1 }}
               exit={{ scale: 0.95 }}
               className="relative max-w-5xl max-h-[85vh] w-full flex flex-col items-center justify-center"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Close button */}
-              <button
-                type="button"
+              {/* Close Button */}
+              <button 
                 onClick={() => setZoomImage(null)}
-                className="absolute top-4 right-4 p-2 bg-[var(--color-surface)]/90 border border-[var(--color-border)] text-[var(--color-text-primary)] rounded-full hover:bg-[var(--color-text-primary)] hover:text-[var(--color-surface)] transition-colors shadow-lg z-10 focus-visible:outline-[2px] focus-visible:outline-[var(--color-focus-ring)]"
-                aria-label="Close image"
+                className="absolute top-4 right-4 p-2 bg-slate-950/80 hover:bg-slate-900 text-white rounded-full border border-slate-800/80 transition-colors shadow-lg z-10 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
 
-              <img
-                src={zoomImage.src}
-                alt={zoomImage.alt}
-                className="max-w-full max-h-[80vh] object-contain rounded-xl shadow-2xl border border-[var(--color-border)]/40 select-none cursor-pointer"
+              <img 
+                src={zoomImage.src} 
+                alt={zoomImage.alt} 
+                className="max-w-full max-h-[80vh] object-contain rounded-2xl shadow-2xl border border-white/20 select-none cursor-zoom-out"
                 onClick={() => setZoomImage(null)}
                 onError={(e) => {
-                  e.target.style.display = "none";
+                  e.target.src = "https://images.unsplash.com/photo-1517059224940-d4af9eec41b7?q=80&w=900";
                 }}
               />
               {zoomImage.alt && (
-                <p className="text-[var(--color-text-secondary)] font-[var(--font-technical)] text-xs mt-3 bg-[var(--color-surface-muted)] px-4 py-2 rounded-full border border-[var(--color-border)] shadow-md">
+                <p className="text-white/90 font-mono text-xs mt-3 bg-slate-950/80 px-4 py-2 rounded-full border border-slate-800 shadow-md">
                   {zoomImage.alt}
                 </p>
               )}
@@ -524,9 +461,9 @@ export default function ProjectDetail() {
         )}
       </AnimatePresence>
 
-      {/* Footer */}
-      <footer className="relative py-8 z-10 border-t border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="container mx-auto px-5 text-center text-xs text-[var(--color-text-secondary)] font-[var(--font-technical)] leading-relaxed">
+      {/* FOOTER */}
+      <footer className="relative py-8 z-10 border-t border-slate-200/80 bg-white">
+        <div className="container mx-auto px-6 text-center text-xs text-slate-400 font-mono leading-relaxed">
           <p>&copy; {new Date().getFullYear()} Md. Rashedul Islam Emon. All rights reserved.</p>
         </div>
       </footer>
